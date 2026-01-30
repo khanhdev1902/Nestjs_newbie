@@ -5,4 +5,7 @@ export class AuthService {
   getHello(): string {
     return 'Hello World!';
   }
+  login() {
+    return 'Login successful';
+  }
 }
