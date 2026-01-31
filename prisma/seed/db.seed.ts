@@ -1,11 +1,12 @@
 import { PrismaService } from 'src/prisma.service';
+import bcrypt from 'bcryptjs';
 const prisma = new PrismaService();
 async function main() {
   const user = await prisma.user.create({
     data: {
       name: 'Alice',
-      email: 'alice@prisma.io',
-      password: 'securepassword123',
+      email: 'alice@gmail.com',
+      password: await bcrypt.hash('123456', 10),
     },
   });
   console.log('Created user:', user);

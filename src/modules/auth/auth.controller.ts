@@ -1,7 +1,15 @@
-import { Body, Controller, Get, Post, Version } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  UseGuards,
+  Version,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { ValidationPipe } from 'src/common/pipes/vadilation.pipe';
 import { AuthRequestDto } from './auth.request.dto';
+import { AuthGuard } from '@nestjs/passport';
 
 @Controller('auth')
 export class AuthController {
@@ -13,9 +21,14 @@ export class AuthController {
     return this.authService.getHello();
   }
 
+  @UseGuards(AuthGuard('local'))
   @Post('login')
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  login(@Body(new ValidationPipe()) request: AuthRequestDto) {
-    return this.authService.login();
+  login(@Body(new ValidationPipe()) request: AuthRequestDto): unknown {
+    try {
+      return this.authService.authenticate(request);
+    } catch (error) {
+      console.error('Login error:', error);
+      return { message: 'An error occurred during login.' };
+    }
   }
 }
