@@ -14,6 +14,7 @@ import { ApiResponse } from '../base/api-response';
 @Injectable()
 export class ValidationPipe implements PipeTransform<unknown> {
   async transform(value: unknown, { metatype }: ArgumentMetadata) {
+    console.log('ValidationPipe called');
     if (value === undefined || value === null) {
       throw new BadRequestException(
         ApiResponse.error(

@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { AuthRequestDto } from './auth.request.dto';
 import { PrismaService } from 'src/prisma.service';
 import { UserWithoutPassword } from '../users/user.interface';
 import bcrypt from 'bcryptjs';
+import { ILoginResponse } from './auth.interface';
 
 @Injectable()
 export class AuthService {
@@ -10,16 +11,25 @@ export class AuthService {
   getHello(): string {
     return 'Hello World!';
   }
-  authenticate(resquest: AuthRequestDto): string {
-    console.log(resquest);
-    return 'Login successful';
+  async authenticate(
+    resquest: AuthRequestDto,
+  ): Promise<string | UserWithoutPassword | ILoginResponse> {
+    console.log('authenticate called');
+    const user = await this.validateUser(resquest.email, resquest.password);
+    if (!user) {
+      throw new HttpException(
+        'Email hoặc mật khẩu không chính xác !',
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+    return user;
   }
 
   async validateUser(
     email: string,
     password: string,
   ): Promise<UserWithoutPassword | null> {
-    console.log(email, password);
+    console.log('validateUser called');
     const user = await this.prismaService.user.findUnique({
       where: { email },
     });
